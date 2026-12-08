@@ -82,7 +82,23 @@ class AuthorizationAccess {
         }
     }
 }
+trait MencatatAktivitas {
+    private $riwayatAktivitas = [];
 
+    public function catatAktivitas($aktivitas) {
+        $this->riwayatAktivitas[] = $aktivitas;
+    }
+
+    public function tampilkanRiwayatAktivitas() {
+        if (empty($this->riwayatAktivitas)) {
+            echo "Belum ada aktivitas.";
+        } else {
+            foreach ($this->riwayatAktivitas as $aktivitas) {
+                echo htmlspecialchars($aktivitas) . "<br>";
+            }
+        }
+    }
+}
 class Orang {
     protected $nama;
 
@@ -96,6 +112,7 @@ class Orang {
 }
 
 class Anggota extends Orang {
+     use MencatatAktivitas;
     private $db;
 
     public function __construct($nama, $db) {
@@ -106,7 +123,8 @@ class Anggota extends Orang {
     public function tambah() {
         $sql = $this->db->prepare("INSERT INTO anggota (nama) VALUES (?)");
         $sql->execute([$this->nama]);
-    }
+    $this->catatAktivitas("Menambahkan anggota: " . $this->nama);
+}
 
     public static function tampil($db) {
         return $db->query("SELECT * FROM anggota")->fetchAll(PDO::FETCH_ASSOC);
@@ -134,6 +152,7 @@ class Pengurus extends Orang {
 }
 
 class Pembayaran {
+    use MencatatAktivitas;
     private $jumlah;
 
     public function __construct($jumlah) {
@@ -145,6 +164,7 @@ class Pembayaran {
             "INSERT INTO pembayaran (anggota_id, jumlah, tanggal) VALUES (?, ?, CURDATE())"
         );
         $sql->execute([$anggota_id, $this->jumlah]);
+         $this->catatAktivitas("Menambahkan pembayaran sebesar Rp" . $this->jumlah);
     }
 
     public static function tampil($db) {
@@ -416,3 +436,5 @@ $isAdmin = AuthorizationAccess::izinkan(["admin"]);
 </div>
 </body>
 </html>
+<?php
+
